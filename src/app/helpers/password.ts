@@ -1,7 +1,8 @@
 "use server"
 
 import endpoints from "@/config/endpoints"
-import { getAuthHeaders } from "@/shared/functions"
+import { backendFetch } from "@/lib/backend-fetch"
+import { getAuthHeaders } from "@/lib/auth-headers"
 import { createResponse } from "@/shared/functions"
 
 interface ChangePasswordPayload {
@@ -16,7 +17,7 @@ export const changePassword = async (payload: ChangePasswordPayload) => {
 	}
 
 	const url = endpoints().auth["change-password"]
-	const res = await fetch(url, {
+	const res = await backendFetch(url, {
 		method: "POST",
 		body: JSON.stringify(payload),
 		headers: session,

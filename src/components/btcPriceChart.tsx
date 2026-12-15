@@ -120,8 +120,8 @@ export default function BtcPriceChart() {
 				})
 
 				setData(formatted)
-			} catch (err) {
-				console.error("BTC chart fetch failed", err)
+			} catch {
+				console.error("BTC chart fetch failed")
 			} finally {
 				if (isRefresh) {
 					setSectionRefreshing("chart", false)

@@ -88,7 +88,6 @@ export const Payment = (props: Props) => {
 		try {
 			const res = await confirmPayment(depositInfo.paymentReference)
 			if (res instanceof Error) {
-				console.log(res, "is res")
 				alert("An error occurred while confirming payment")
 				return
 			}
@@ -101,8 +100,7 @@ export const Payment = (props: Props) => {
 				props.setPaymentState(data.paymentState)
 				props.next()
 			}
-		} catch (error) {
-			console.log(error, "is error")
+		} catch {
 			alert("An error occurred while confirming payment")
 		}
 	}

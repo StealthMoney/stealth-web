@@ -1,5 +1,7 @@
 import endpoints from "@/config/endpoints"
 import { NextResponse } from "next/server"
+import { backendFetch } from "@/lib/backend-fetch"
+import { forwardBackendResponse } from "@/lib/proxy-response"
 
 export async function POST(request: Request) {
 	const url = endpoints().auth["init-reset-password"]
@@ -11,10 +13,15 @@ export async function POST(request: Request) {
 		)
 	}
 	try {
-		const res = await fetch(url, {
+		const res = await backendFetch(url, {
 			method: "POST",
 			body: JSON.stringify(payload),
-			headers: { "Content-Type": "application/json" },
+			headers: {
+				"Content-Type": "application/json",
+				...(request.headers.get("x-recaptcha-token")
+					? { "X-Recaptcha-Token": request.headers.get("x-recaptcha-token")! }
+					: {}),
+			},
 		})
 		if (res.status === 200 || res.ok) {
 			return NextResponse.json(
@@ -24,16 +31,8 @@ export async function POST(request: Request) {
 				},
 				{ status: 201 }
 			)
-		} else if (res.status === 400) {
-			return NextResponse.json(
-				{ success: false, message: "Bad request" },
-				{ status: 400 }
-			)
 		} else {
-			return NextResponse.json(
-				{ success: false, message: "Internal server error!" },
-				{ status: 500 }
-			)
+			return forwardBackendResponse(res)
 		}
 	} catch (error) {
 		return NextResponse.json(

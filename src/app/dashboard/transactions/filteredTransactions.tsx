@@ -28,8 +28,6 @@ export default function FilteredTransactions({
 	const assetParam = searchParams.get("assetCurrency")
 	const selectedCurrency: "BTC" | "USDT" = assetParam === "USDT" ? "USDT" : "BTC"
 
-	console.log(selectedCurrency, "tat")
-
 	const filteredTransactions = useMemo(() => {
 		if (!query) return initialTransactions
 

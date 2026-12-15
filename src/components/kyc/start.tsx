@@ -58,7 +58,7 @@ export default function Start({
 
 	const handleSubmit = () => {
 		if (validateForm(kycForm)) {
-			console.log(kycForm)
+			return
 		}
 	}
 

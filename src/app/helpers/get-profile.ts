@@ -2,7 +2,8 @@
 
 import { UserProps } from "@/types/profile"
 import endpoints from "@/config/endpoints"
-import { getAuthHeaders } from "@/shared/functions"
+import { backendFetch } from "@/lib/backend-fetch"
+import { getAuthHeaders } from "@/lib/auth-headers"
 import { InvalidAuthenticatorError, InvalidProfileError } from "@/shared/error"
 
 export const getProfile = async (): Promise<UserProps | Error> => {
@@ -12,7 +13,7 @@ export const getProfile = async (): Promise<UserProps | Error> => {
 	}
 
 	const url = endpoints().user.profile
-	const res = await fetch(url, {
+	const res = await backendFetch(url, {
 		headers: session,
 	})
 	if (!res.ok) {
@@ -38,7 +39,7 @@ export const updateProfile = async (
 	}
 
 	const url = endpoints().account["edit-profile"]
-	const res = await fetch(url, {
+	const res = await backendFetch(url, {
 		method: "POST",
 		headers: session,
 		body: JSON.stringify(payload),

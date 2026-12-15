@@ -1,6 +1,7 @@
 "use server"
 
 import endpoints from "@/config/endpoints"
+import { backendFetch } from "@/lib/backend-fetch"
 import { auth } from "@/auth"
 import {
 	ExchangeRateProps,
@@ -10,7 +11,7 @@ import {
 	fetchMeta,
 	PaymentsResponse,
 } from "@/types/price"
-import { getAuthHeaders } from "@/shared/functions"
+import { getAuthHeaders } from "@/lib/auth-headers"
 import { PaymentQuery } from "@/types/transactions"
 
 export const getExchangeRate = async (
@@ -22,7 +23,7 @@ export const getExchangeRate = async (
 	}
 	const derivedParam = params === "SATS" || params === "BTC" ? "BTC" : "TRC20"
 	const url = endpoints(derivedParam).price.btc
-	const response = await fetch(url, {
+	const response = await backendFetch(url, {
 		headers: session,
 		// revalidate data every 30 seconds
 		next: { revalidate: 30, tags: ["price"] },
@@ -55,7 +56,7 @@ export const getPaymentDetails = async (
 
 		const { accessToken } = session
 		const url = endpoints().payment["get-details"]
-		const response = await fetch(url, {
+		const response = await backendFetch(url, {
 			method: "POST",
 			body: JSON.stringify(payload),
 			headers: {
@@ -98,7 +99,7 @@ export const getAllPaymentDetails = async (
 
 	const url = `${endpoints().payment.list}?${params.toString()}`
 
-	const response = await fetch(url, {
+	const response = await backendFetch(url, {
 		method: "GET",
 		headers: session,
 	})
@@ -118,7 +119,7 @@ export const confirmPayment = async (
 		return new Error("No session found!")
 	}
 	const url = endpoints().payment["get-status"]
-	const response = await fetch(url, {
+	const response = await backendFetch(url, {
 		method: "POST",
 		body: JSON.stringify({ referenceNumber }),
 		headers: session,
