@@ -105,8 +105,8 @@ const Client = ({
 			if (!(rateRes instanceof Error)) {
 				setExchangeRateData(rateRes.data)
 			}
-		} catch (error) {
-			console.error("Refresh failed:", error)
+		} catch {
+			console.error("Dashboard refresh failed")
 		} finally {
 			setSectionRefreshing("transactions", false)
 		}
@@ -128,9 +128,6 @@ const Client = ({
 	useEffect(() => {
 		setTotalPagesData(totalPages)
 	}, [totalPages])
-
-	console.log(data)
-	// console.log(generateTestnetBitcoinAddress());
 
 	const displayName = profile.firstName
 		? profile.firstName

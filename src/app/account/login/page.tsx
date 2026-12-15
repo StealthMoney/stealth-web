@@ -4,6 +4,7 @@ import { signIn } from "next-auth/react"
 import { useState, Suspense } from "react"
 import Link from "next/link"
 import { Button, Dialog, Input, Spinner } from "@/components"
+import { useRecaptcha } from "@/shared/recaptcha"
 
 const LoginForm = () => {
 	const searchParams = useSearchParams()
@@ -12,6 +13,7 @@ const LoginForm = () => {
 	const [formFields, setFormFields] = useState({ email: "", password: "" })
 	const [loading, setLoading] = useState(false)
 	const [error, setError] = useState("")
+	const { getToken } = useRecaptcha()
 
 	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
 		setFormFields({ ...formFields, [e.target.name]: e.target.value })
@@ -23,10 +25,13 @@ const LoginForm = () => {
 		}
 		setLoading(true)
 		try {
+			const recaptchaToken =
+				process.env.NODE_ENV === "development" ? undefined : await getToken("login")
 			const trimmedmail = formFields.email.trim()
 			const res = await signIn("credentials", {
 				username: trimmedmail,
 				password: formFields.password,
+				recaptchaToken,
 				redirect: false,
 				callbackUrl,
 			})

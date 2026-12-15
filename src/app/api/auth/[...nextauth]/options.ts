@@ -5,6 +5,7 @@ import jwt_decode from "jwt-decode"
 
 import endpoints from "@/config/endpoints"
 import { DecodedJwt } from "@/types/jwt"
+import { backendFetch } from "@/lib/backend-fetch"
 
 export const authOptions: NextAuthOptions = {
 	providers: [
@@ -21,16 +22,25 @@ export const authOptions: NextAuthOptions = {
 					type: "password",
 					placeholder: "********",
 				},
+				recaptchaToken: {
+					label: "reCAPTCHA token",
+					type: "text",
+				},
 			},
 			async authorize(credentials, req) {
 				const authEndpoint = endpoints().auth.login
-				const res = await fetch(authEndpoint, {
+				const res = await backendFetch(authEndpoint, {
 					method: "POST",
 					body: JSON.stringify({
 						username: credentials?.username,
 						password: credentials?.password,
 					}),
-					headers: { "Content-Type": "application/json" },
+					headers: {
+						"Content-Type": "application/json",
+						...(credentials?.recaptchaToken
+							? { "X-Recaptcha-Token": credentials.recaptchaToken }
+							: {}),
+					},
 				})
 
 				const user = await res.json()
@@ -47,8 +57,11 @@ export const authOptions: NextAuthOptions = {
 		signOut: "/account/logout",
 	},
 	session: {
-		// maxAge: 60 * 15 // 15 minutes
+		maxAge: 60 * 15,
 		strategy: "jwt",
+	},
+	jwt: {
+		maxAge: 60 * 15,
 	},
 	callbacks: {
 		async signIn({ user }) {
@@ -77,7 +90,6 @@ export const authOptions: NextAuthOptions = {
 					token.name = decoded.sub
 					session.user.name = decoded.sub
 				}
-				session.user.role = decoded.auth
 			}
 			return session
 		},

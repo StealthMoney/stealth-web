@@ -18,7 +18,8 @@ const Page = () => {
 		const getUser = async () => {
 			const data = await getProfile()
 			if (data instanceof Error) {
-				return console.error(data)
+				console.error("Unable to load profile")
+				return
 			}
 			setUser(data)
 			setWallets(data.physicalWallets || [])

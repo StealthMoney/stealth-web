@@ -1,6 +1,7 @@
 "use server"
-import { getAuthHeaders } from "@/shared/functions"
+import { getAuthHeaders } from "@/lib/auth-headers"
 import endpoints from "@/config/endpoints"
+import { backendFetch } from "@/lib/backend-fetch"
 import { xpubInputProp } from "@/types/profile/index"
 import { createResponse } from "@/shared/functions"
 
@@ -11,7 +12,7 @@ export const addXpub = async (payload: xpubInputProp) => {
 	}
 
 	const url = endpoints().wallet.create
-	const res = await fetch(url, {
+	const res = await backendFetch(url, {
 		method: "POST",
 		body: JSON.stringify(payload),
 		headers: session,
@@ -37,7 +38,7 @@ export const updateXpub = async (
 	}
 
 	const url = endpoints(id).wallet.update
-	const res = await fetch(url, {
+	const res = await backendFetch(url, {
 		method: "PUT",
 		body: JSON.stringify(payload),
 		headers: session,
@@ -54,7 +55,7 @@ export const deleteXpub = async (id: string | number) => {
 	}
 
 	const url = endpoints(id).wallet.delete
-	const res = await fetch(url, {
+	const res = await backendFetch(url, {
 		method: "DELETE",
 		headers: session,
 	})

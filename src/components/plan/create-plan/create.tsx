@@ -54,8 +54,6 @@ export default function Create({ exchangeRate, profile }: any) {
 		if (Number(formData.amount) <= 0) {
 			return setError("Value must be greater than 0")
 		}
-
-		console.log(formData)
 	}
 
 	const clearPlan: MouseEventHandler<HTMLButtonElement> = (e) => {
@@ -69,7 +67,6 @@ export default function Create({ exchangeRate, profile }: any) {
 		}))
 
 		setError("")
-		console.log(formData)
 	}
 
 	const closeModal = () => {
@@ -95,7 +92,6 @@ export default function Create({ exchangeRate, profile }: any) {
 			return setErrorInstant("Value must be greater than 0")
 		}
 
-		console.log(buyPrice)
 		openModalFunc()
 	}
 
