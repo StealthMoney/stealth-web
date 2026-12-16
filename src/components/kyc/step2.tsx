@@ -44,8 +44,8 @@ export default function Step2({
 				await faceapi.nets.faceRecognitionNet.loadFromUri("/models")
 
 				setIsModelLoaded(true)
-			} catch (error) {
-				console.error("Error loading face detection models:", error)
+			} catch {
+				console.error("Error loading face detection models")
 				setLocalError(
 					"Failed to load face detection models. Please refresh the page."
 				)
@@ -89,8 +89,8 @@ export default function Step2({
 			} else {
 				setLocalError("Failed to initialize camera. Please try again.")
 			}
-		} catch (err) {
-			console.error("Error accessing camera:", err)
+		} catch {
+			console.error("Error accessing camera")
 			setLocalError("Camera access denied. Please enable camera permissions.")
 			updateFormErrors({
 				faceCard: "Camera access denied. Please enable camera permissions.",
@@ -123,8 +123,8 @@ export default function Step2({
 			if (videoRef.current) {
 				try {
 					detectfaceLogic()
-				} catch (error) {
-					console.error("Error during face detection:", error)
+				} catch {
+					console.error("Error during face detection")
 					setIsFaceDetected(false)
 					setLocalError("Face detection failed. Please try again.")
 				}
@@ -188,8 +188,8 @@ export default function Step2({
 				0.9
 			)
 			setIsCameraActive(false)
-		} catch (error) {
-			console.error("Error capturing photo:", error)
+		} catch {
+			console.error("Error capturing photo")
 			setLocalError("Failed to capture photo. Please try again.")
 			setIsCameraActive(false)
 		}
@@ -217,8 +217,8 @@ export default function Step2({
 				setOpen(true)
 			}
 		},
-		onError: (err) => {
-			console.error("Error:", err)
+		onError: () => {
+			console.error("KYC verification failed")
 		},
 	})
 

@@ -1,6 +1,7 @@
 import { Suspense } from "react"
 import { PaymentDetail } from "./payment-detail"
 import endpoints from "@/config/endpoints"
+import { backendFetch } from "@/lib/backend-fetch"
 import { PaymentDetails } from "@/components/instant-buy"
 import { Spinner } from "@/components"
 import Image from "next/image"
@@ -10,7 +11,7 @@ const getPaymentDetails = async (code: string) => {
 		return { error: "Invalid code" }
 	}
 	const url = endpoints(code).payment["get-payment-by-token"]
-	const res = await fetch(url)
+	const res = await backendFetch(url)
 	if (!res.ok) {
 		if (res.status === 400) {
 			const data = await res.json()

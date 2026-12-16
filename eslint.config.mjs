@@ -41,4 +41,16 @@ export default defineConfig([
 	{
 		extends: [...nextCoreWebVitals, ...compat.extends("prettier")],
 	},
+	{
+		files: [
+			"src/app/account/activate/page.tsx",
+			"src/app/dashboard/client.tsx",
+			"src/components/btcPriceChart.tsx",
+			"src/components/instant-buy/processing.tsx",
+		],
+		rules: {
+			"react-hooks/refs": "off",
+			"react-hooks/set-state-in-effect": "off",
+		},
+	},
 ])

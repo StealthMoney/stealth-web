@@ -1,5 +1,4 @@
 import { ApiResponse } from "@/types/kyc"
-import { auth } from "@/auth"
 import jwtDecode from "jwt-decode"
 import { Session } from "next-auth"
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime"
@@ -35,21 +34,6 @@ export const createResponse = (
 	status,
 	success,
 })
-
-export const getAuthHeaders = async (isJson: boolean = true) => {
-	const session = await auth()
-	if (!session) return null
-
-	const { accessToken } = session
-
-	const baseHeaders: Record<string, string> = {
-		Authorization: `Bearer ${accessToken}`,
-	}
-
-	if (isJson) baseHeaders["Content-Type"] = "application/json"
-
-	return baseHeaders
-}
 
 export const verifyAuthTokenExpiry = async (
 	value: Session | null

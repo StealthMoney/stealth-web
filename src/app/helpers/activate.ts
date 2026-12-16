@@ -1,10 +1,11 @@
 "use server"
 import endpoints from "@/config/endpoints"
+import { backendFetch } from "@/lib/backend-fetch"
 
 export const activate = async (key: string) => {
 	try {
 		const url = endpoints(key).user.activate
-		const res = await fetch(`${url}`, {
+		const res = await backendFetch(`${url}`, {
 			method: "GET",
 			headers: { "Content-Type": "application/json" },
 		})

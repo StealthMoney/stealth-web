@@ -1,15 +1,12 @@
+import "server-only"
+
 const endpoints = (params?: string | number) => {
 	const env = process.env.NODE_ENV
-	const local =
-		process.env.STEALTH_ENDPOINT_DEV ||
-		process.env.NEXT_PUBLIC_STEALTH_ENDPOINT_DEV
-	const prod =
-		process.env.STEALTH_ENDPOINT_PROD ||
-		process.env.NEXT_PUBLIC_STEALTH_ENDPOINT_PROD
-
-	if (!local || !prod) throw new Error("Missing env variables")
-
+	const local = process.env.STEALTH_ENDPOINT_DEV
+	const prod = process.env.STEALTH_ENDPOINT_PROD
 	const baseUrl = env === "development" ? local : prod
+
+	if (!baseUrl) throw new Error("Missing server-only backend endpoint")
 
 	const user = {
 		register: `${baseUrl}/register`,

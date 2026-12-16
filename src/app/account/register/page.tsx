@@ -34,7 +34,6 @@ const Page = () => {
 			lastName: string
 			email: string
 			password: string
-			action: string | null
 			token: string | null
 		}) =>
 			fetch("/api/register", {
@@ -44,11 +43,10 @@ const Page = () => {
 					lastName: payload.lastName,
 					email: payload.email,
 					password: payload.password,
-					recaptchaAction: payload.action,
-					recaptchaToken: payload.token,
 				}),
 				headers: {
 					"Content-Type": "application/json",
+					...(payload.token ? { "X-Recaptcha-Token": payload.token } : {}),
 				},
 			}),
 		mutationKey: ["register"],
@@ -62,8 +60,7 @@ const Page = () => {
 						setData(data)
 					}
 				})
-				.catch((err) => {
-					console.log({ err })
+				.catch(() => {
 					setError(new Error("Failed to parse response"))
 				})
 		},
@@ -103,13 +100,13 @@ const Page = () => {
 			return
 		}
 
-		let action = "verify_registration"
+		const action = "registration"
 		let recaptchaToken = null
 		if (!isDev) {
 			try {
 				recaptchaToken = await getToken(action)
-			} catch (err) {
-				console.error("reCAPTCHA error:", err)
+			} catch {
+				console.error("reCAPTCHA execution failed")
 				setCaptchaError("reCAPTCHA failed. Please refresh and try again.")
 				return
 			}
@@ -125,7 +122,6 @@ const Page = () => {
 			lastName: trimmedLastName,
 			email: trimmedmail,
 			password: formFields.password,
-			action: isDev ? null : action,
 			token: recaptchaToken,
 		})
 	}

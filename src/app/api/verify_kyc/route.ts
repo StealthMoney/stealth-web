@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server"
 import { auth } from "@/auth"
 import endpoints from "@/config/endpoints"
+import { backendFetch } from "@/lib/backend-fetch"
+import { forwardBackendResponse } from "@/lib/proxy-response"
 
 export async function POST(req: Request) {
 	try {
@@ -22,7 +24,7 @@ export async function POST(req: Request) {
 
 		const url = endpoints().kyc
 
-		const response = await fetch(url, {
+		const response = await backendFetch(url, {
 			method: "POST",
 			headers: {
 				"Content-Type": "application/json",
@@ -31,11 +33,9 @@ export async function POST(req: Request) {
 			body: JSON.stringify({ bvn, image }),
 		})
 
-		const result = await response.json()
-
-		return NextResponse.json(result)
-	} catch (error) {
-		console.error("Kyc Verification Error:", error)
+		return forwardBackendResponse(response)
+	} catch {
+		console.error("KYC verification route failed")
 		return NextResponse.json({ error: "Internal server error" }, { status: 500 })
 	}
 }

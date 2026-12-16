@@ -5,6 +5,7 @@ import Link from "next/link"
 import { EMAIL_REGEX } from "@/config/constants"
 
 import { Button, Dialog, Input, Spinner } from "@/components"
+import { useRecaptcha } from "@/shared/recaptcha"
 
 const Page = () => {
 	const router = useRouter()
@@ -14,6 +15,7 @@ const Page = () => {
 	const [email, setEmail] = useState("")
 	const [error, setError] = useState("")
 	const [buttonError, setButtonError] = useState("")
+	const { getToken } = useRecaptcha()
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault()
@@ -24,12 +26,17 @@ const Page = () => {
 
 		try {
 			setLoading(true)
+			const recaptchaToken =
+				process.env.NODE_ENV === "development"
+					? undefined
+					: await getToken("password_reset")
 			const trimmedmail = email.trim()
 			const res = await fetch("/api/reset-init", {
 				method: "POST",
 				body: JSON.stringify({ email: trimmedmail }),
 				headers: {
 					"Content-Type": "application/json",
+					...(recaptchaToken ? { "X-Recaptcha-Token": recaptchaToken } : {}),
 				},
 			})
 			if (res && !res.ok) {

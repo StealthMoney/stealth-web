@@ -227,8 +227,6 @@ export const MobileTableBody = ({
 	chosenCurrency: "USDT" | "BTC"
 }) => {
 	const [selected, setSelected] = useState<PaymentDetail | null>(null)
-	console.log(transactions, "is transactions")
-
 	const formatAmount = (amount: number, curr: string) => {
 		if (curr === "USD") {
 			const usdAmount = amount / pricePerUsd

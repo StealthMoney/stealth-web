@@ -1,15 +1,27 @@
 import { NextRequest, NextResponse } from "next/server"
 import endpoints from "@/config/endpoints"
+import { auth } from "@/auth"
+import { backendFetch } from "@/lib/backend-fetch"
+import { forwardBackendResponse } from "@/lib/proxy-response"
 
 export async function POST(request: Request) {
 	const url = endpoints().payment["get-details"]
 	const payload = await request.json()
-	console.log(payload, "ispayloas")
 
 	try {
-		const res = await fetch(url, {
+		const session = await auth()
+		if (!session?.accessToken) {
+			return NextResponse.json(
+				{ success: false, message: "Unauthorized" },
+				{ status: 401 }
+			)
+		}
+		const res = await backendFetch(url, {
 			method: "POST",
-			headers: { "Content-Type": "application/json" },
+			headers: {
+				"Content-Type": "application/json",
+				Authorization: `Bearer ${session.accessToken}`,
+			},
 			body: JSON.stringify({
 				narration: payload.narration,
 				walletAddress: payload.walletAddress,
@@ -18,16 +30,8 @@ export async function POST(request: Request) {
 				amount: payload.amount,
 			}),
 		})
-		console.log(res, "is res")
-
 		if (!res.ok) {
-			return NextResponse.json(
-				{
-					success: false,
-					message: "Transaction failed. Unable to generated payment details",
-				},
-				{ status: 500 }
-			)
+			return forwardBackendResponse(res)
 		}
 		const data = await res.json()
 		return NextResponse.json(

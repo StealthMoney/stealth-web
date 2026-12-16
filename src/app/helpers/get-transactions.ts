@@ -1,6 +1,7 @@
 "use server"
 import { TransactionProps } from "@/types/transactions"
 import endpoints from "@/config/endpoints"
+import { backendFetch } from "@/lib/backend-fetch"
 import { auth } from "@/auth"
 
 export const getTransactions = async (): Promise<
@@ -12,7 +13,7 @@ export const getTransactions = async (): Promise<
 	}
 	const { accessToken } = session
 	const url = endpoints().transactions.list
-	const response = await fetch(url, {
+	const response = await backendFetch(url, {
 		headers: {
 			Authorization: `Bearer ${accessToken}`,
 		},
@@ -33,7 +34,7 @@ export const getTransactionById = async (
 	}
 	const { accessToken } = session
 	const url = endpoints(id).transactions["get-by-id"]
-	const response = await fetch(url, {
+	const response = await backendFetch(url, {
 		headers: {
 			Authorization: `Bearer ${accessToken}`,
 		},
